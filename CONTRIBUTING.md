@@ -9,8 +9,8 @@ docker build -t phpyh-php:test .
 tests/smoke.sh phpyh-php:test
 ```
 
-The PHP version is set with the `PHP_VERSION` build argument (the tag of the `php:<version>-cli-alpine` base image, `8.5` by default),
-the Xdebug version — with `XDEBUG` (an `install-php-extensions` spec, `xdebug` by default).
+The base image is `php:<version>-<variant>-alpine`. Set `PHP_VERSION` and `PHP_VARIANT` to select it (defaults are `8.5` and `cli`).
+Set the Xdebug version with `XDEBUG` (an `install-php-extensions` spec, `xdebug` by default).
 See the matrix in [build.yaml](.github/workflows/build.yaml) for the values used for each PHP version.
 
 Run the same linters as CI:

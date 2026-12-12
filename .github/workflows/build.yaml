@@ -63,8 +63,9 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
           # Before the GA release, build from the RC base image: - {php: '8.7', base: 8.7-rc}
-          # TODO: remove once Xdebug 3.6 is stable, the stable 3.5 doesn't support PHP 8.6
           - php: '8.6'
+            variant: nts
+            # TODO: remove the Xdebug pin once Xdebug 3.6 is stable
             xdebug: xdebug/xdebug@3.6.0alpha1
     steps:
       - name: Checkout
@@ -79,6 +80,7 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           build-args: &build-args |
             PHP_VERSION=${{ matrix.base || matrix.php }}
+            PHP_VARIANT=${{ matrix.variant || 'cli' }}
             XDEBUG=${{ matrix.xdebug }}
           tags: phpyh-php:test
           load: true

@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
 ARG PHP_VERSION=8.5
+ARG PHP_VARIANT=cli
 
-FROM php:${PHP_VERSION}-cli-alpine
+FROM php:${PHP_VERSION}-${PHP_VARIANT}-alpine
 
 ENV LC_ALL=C.UTF-8
 
@@ -21,6 +22,7 @@ EOF
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
+ARG PHP_VARIANT
 ARG XDEBUG
 
 RUN <<EOF
@@ -28,7 +30,7 @@ RUN <<EOF
     # opcache is enabled in all base images, mbstring is missing from 8.6.
     # The installer builds sockets first, compiles event with sockets support
     # and names its ini xx-php-ext-event.ini, so event is loaded after sockets.
-    install-php-extensions \
+    set -- \
         @composer \
         mbstring \
         uv \
@@ -38,8 +40,15 @@ RUN <<EOF
         bcmath \
         pgsql \
         pdo_pgsql \
-        event \
-        ${XDEBUG:-xdebug}
+        event
+    if [ "${PHP_VARIANT}" = nts ]; then
+        # Alpine's PostgreSQL build dependencies pull in fortify-headers, which
+        # cause Xdebug 3.6.0alpha1 to trap when it formats a log timestamp.
+        install-php-extensions "$@"
+        install-php-extensions "${XDEBUG:-xdebug}"
+    else
+        install-php-extensions "$@" "${XDEBUG:-xdebug}"
+    fi
     ln -s /usr/local/bin/composer /usr/local/bin/c
 EOF
 

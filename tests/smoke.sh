@@ -10,6 +10,7 @@ docker run --rm -i "$image" sh -eux <<'SH'
     # Extensions load without startup warnings, e.g. event loaded before sockets
     test -z "$(php -r '' 2>&1)"
     php -r '
+        !PHP_ZTS || throw new Error("PHP must be built without thread safety");
         foreach (["Zend OPcache", "xdebug", "mbstring", "uv", "pcntl", "sockets", "intl", "bcmath", "pgsql", "pdo_pgsql", "event"] as $ext) {
             extension_loaded($ext) || throw new Error("Extension {$ext} is not loaded");
         }
