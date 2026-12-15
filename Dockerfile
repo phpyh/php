@@ -22,7 +22,6 @@ EOF
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
-ARG PHP_VARIANT
 ARG XDEBUG
 
 RUN <<EOF
@@ -43,14 +42,10 @@ RUN <<EOF
         pgsql \
         pdo_pgsql \
         event
-    if [ "${PHP_VARIANT}" = nts ]; then
-        # Alpine's PostgreSQL build dependencies pull in fortify-headers, which
-        # cause Xdebug 3.6.0alpha1 to trap when it formats a log timestamp.
-        install-php-extensions "$@"
-        install-php-extensions "${XDEBUG:-xdebug}"
-    else
-        install-php-extensions "$@" "${XDEBUG:-xdebug}"
-    fi
+    install-php-extensions "$@"
+    # Build Xdebug after the installer removes the PostgreSQL build dependencies.
+    # Their fortify-headers can make Xdebug crash when it logs a timestamp.
+    install-php-extensions "${XDEBUG:-xdebug}"
     ln -s /usr/local/bin/composer /usr/local/bin/c
 EOF
 

@@ -12,6 +12,10 @@ Check when your local image was built with `docker image inspect --format '{{.Cr
 
 - Add `shmop` and `sysvsem` extensions.
 
+### Fixed
+
+- Build Xdebug separately on PHP 8.2–8.5 to avoid a crash when debug logging starts.
+
 ## 2026-12-12
 
 ### Changed
