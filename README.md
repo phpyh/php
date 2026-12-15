@@ -83,7 +83,9 @@ To bind-mount a host directory instead, create it first, otherwise Docker create
   [`pcntl`](https://www.php.net/manual/en/book.pcntl.php),
   [`pdo_pgsql`](https://www.php.net/manual/en/ref.pdo-pgsql.php),
   [`pgsql`](https://www.php.net/manual/en/book.pgsql.php),
+  [`shmop`](https://www.php.net/manual/en/book.shmop.php),
   [`sockets`](https://www.php.net/manual/en/book.sockets.php),
+  [`sysvsem`](https://www.php.net/manual/en/book.sem.php),
   [`uv`](https://github.com/amphp/ext-uv) and
   [`xdebug`](https://xdebug.org) (off by default, see [Xdebug](#xdebug))
 - [Composer](https://getcomposer.org) with a short alias `c`. `COMPOSER_HOME` is `/composer` and is writable by any user,

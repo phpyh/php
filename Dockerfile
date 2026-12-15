@@ -35,6 +35,8 @@ RUN <<EOF
         mbstring \
         uv \
         pcntl \
+        shmop \
+        sysvsem \
         sockets \
         intl \
         bcmath \
@@ -71,6 +73,8 @@ EOF
 
 USER 1000:1000
 
+# Weekly rebuilds install the latest Composer tools, checked by the smoke test.
+# hadolint ignore=DL3069
 RUN <<EOF
     set -eux
     composer global config allow-plugins.ergebnis/composer-normalize true

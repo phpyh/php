@@ -11,7 +11,7 @@ docker run --rm -i "$image" sh -eux <<'SH'
     test -z "$(php -r '' 2>&1)"
     php -r '
         !PHP_ZTS || throw new Error("PHP must be built without thread safety");
-        foreach (["Zend OPcache", "xdebug", "mbstring", "uv", "pcntl", "sockets", "intl", "bcmath", "pgsql", "pdo_pgsql", "event"] as $ext) {
+        foreach (["Zend OPcache", "xdebug", "mbstring", "uv", "pcntl", "shmop", "sysvsem", "sockets", "intl", "bcmath", "pgsql", "pdo_pgsql", "event"] as $ext) {
             extension_loaded($ext) || throw new Error("Extension {$ext} is not loaded");
         }
         method_exists("EventUtil", "getSocketFd") || throw new Error("Event is built without sockets support");
