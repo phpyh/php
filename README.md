@@ -72,7 +72,7 @@ To bind-mount a host directory instead, create it first, otherwise Docker create
 
 - `make`, `git` and `unzip`
 - `LC_ALL=C.UTF-8`, so CLI tools and PHP handle UTF-8 correctly
-- User `dev` with UID/GID `1000`, see [File permissions](#file-permissions)
+- User `dev` with UID/GID `1000` and Bash as the login shell, see [File permissions](#file-permissions)
 - Git trusts all directories (`safe.directory=*`), so it works in mounted repositories owned by another user
 - PHP extensions:
   [`bcmath`](https://www.php.net/manual/en/book.bc.php),

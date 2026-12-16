@@ -6,6 +6,8 @@ image=${1:?Usage: $0 <image>}
 
 docker run --rm -i "$image" sh -eux <<'SH'
     test "$(whoami)" = dev
+    test "$(getent passwd dev | cut -d: -f7)" = /bin/bash
+    test -x /bin/bash
     grep -qx 'VERSION_CODENAME=trixie' /etc/os-release
     php -v
     # PHP 8.6's native Io\Poll backend supports sub-millisecond epoll timeouts.

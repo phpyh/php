@@ -10,6 +10,7 @@ Check when your local image was built with `docker image inspect --format '{{.Cr
 
 ### Changed
 
+- Set Bash as the login shell for `dev`.
 - **BC Break:** Switch all images from Alpine (musl) to Debian 13 Trixie (glibc). Replace `apk` commands with `apt-get` and Debian package names, and rebuild custom native extensions for glibc. On PHP 8.6 this enables `epoll_pwait2` for `Io\Poll` on Linux 5.11 and newer.
 
 ## 2026-12-15
