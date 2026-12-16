@@ -59,7 +59,8 @@ RUN <<EOF
     set -eux
     groupadd -g 1000 dev
     useradd -m -u 1000 -g dev dev
-    install -d -o dev -g dev ${COMPOSER_HOME}
+    # The Composer installer has already written its public keys as root.
+    chown -R dev:dev ${COMPOSER_HOME}
     # Writable for any user, so the image can run with --user matching the host UID
     touch /xdebug.log
     chmod 666 /xdebug.log
