@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/phpyh/php/actions/workflows/build.yaml/badge.svg)](https://github.com/phpyh/php/actions/workflows/build.yaml)
 
-PHP CLI Docker images for development and CI, based on the official Alpine images and built without thread safety (NTS).
+PHP CLI Docker images for development and CI, based on the official PHP images for Debian 13 (Trixie) and built without thread safety (NTS).
 
 ## Images
 

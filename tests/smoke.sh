@@ -6,7 +6,12 @@ image=${1:?Usage: $0 <image>}
 
 docker run --rm -i "$image" sh -eux <<'SH'
     test "$(whoami)" = dev
+    grep -qx 'VERSION_CODENAME=trixie' /etc/os-release
     php -v
+    # PHP 8.6's native Io\Poll backend supports sub-millisecond epoll timeouts.
+    if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);'; then
+        grep -qx '#define HAVE_EPOLL_PWAIT2 1' "$(php-config --include-dir)/main/php_config.h"
+    fi
     # Extensions load without startup warnings, e.g. event loaded before sockets
     test -z "$(php -r '' 2>&1)"
     php -r '

@@ -3,7 +3,7 @@
 ARG PHP_VERSION=8.5
 ARG PHP_VARIANT=cli
 
-FROM php:${PHP_VERSION}-${PHP_VARIANT}-alpine
+FROM php:${PHP_VERSION}-${PHP_VARIANT}-trixie
 
 ENV LC_ALL=C.UTF-8
 
@@ -12,10 +12,12 @@ ENV PATH="${PATH}:${COMPOSER_HOME}/vendor/bin"
 
 RUN <<EOF
     set -eux
-    apk add --no-cache \
+    apt-get update
+    apt-get install -y --no-install-recommends \
         make \
         git \
         unzip
+    rm -rf /var/lib/apt/lists/*
     # Mounted projects are often owned by a host user with a different UID
     git config --system --add safe.directory '*'
 EOF
@@ -29,7 +31,7 @@ RUN <<EOF
     # opcache is enabled in all base images, mbstring is missing from 8.6.
     # The installer builds sockets first, compiles event with sockets support
     # and names its ini xx-php-ext-event.ini, so event is loaded after sockets.
-    set -- \
+    install-php-extensions \
         @composer \
         mbstring \
         uv \
@@ -41,11 +43,8 @@ RUN <<EOF
         bcmath \
         pgsql \
         pdo_pgsql \
-        event
-    install-php-extensions "$@"
-    # Build Xdebug after the installer removes the PostgreSQL build dependencies.
-    # Their fortify-headers can make Xdebug crash when it logs a timestamp.
-    install-php-extensions "${XDEBUG:-xdebug}"
+        event \
+        "${XDEBUG:-xdebug}"
     ln -s /usr/local/bin/composer /usr/local/bin/c
 EOF
 
@@ -58,9 +57,9 @@ EOF
 
 RUN <<EOF
     set -eux
-    addgroup -g 1000 dev
-    adduser -u 1000 -G dev -D dev
-    chown -R dev:dev ${COMPOSER_HOME}
+    groupadd -g 1000 dev
+    useradd -m -u 1000 -g dev dev
+    install -d -o dev -g dev ${COMPOSER_HOME}
     # Writable for any user, so the image can run with --user matching the host UID
     touch /xdebug.log
     chmod 666 /xdebug.log
@@ -86,8 +85,8 @@ RUN <<EOF
     # If this platform's directory is not found (layout changed), keep everything.
     turbo=${COMPOSER_HOME}/vendor/phpstan/phpstan/turbo-ext
     case $(uname -m) in
-        aarch64) platform=linux-musl-arm64 ;;
-        *) platform=linux-musl-$(uname -m) ;;
+        aarch64) platform=linux-gnu-arm64 ;;
+        *) platform=linux-gnu-$(uname -m) ;;
     esac
     if [ -d "${turbo}/${platform}" ]; then
         find "${turbo}" -mindepth 1 -maxdepth 1 -type d ! -name "${platform}" -exec rm -rf {} +
